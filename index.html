@@ -46,6 +46,7 @@ textarea{min-height:76px;resize:vertical;display:block}
   <div class="wrap">
     <div class="top">
       <p class="state" id="saveState" role="status">読み込み中</p>
+      <button class="gear" id="cloudConnect" type="button">Googleで記録を開く</button>
       <button class="gear" type="button" data-act="conf" id="gear" aria-pressed="false">設定</button>
     </div>
     <h1>幸福はプロセスに宿る</h1>
@@ -70,6 +71,11 @@ textarea{min-height:76px;resize:vertical;display:block}
 
 <main class="wrap" id="main">
 <p class="notice" id="notice" hidden></p>
+<div class="card" id="importCard" hidden>
+  <h2 class="h2">この端末の記録</h2>
+  <p class="small">クラウドで未記入の項目を取り込みます。同じ項目に記録があるときは、クラウドの内容を優先します。</p>
+  <button class="btn" id="cloudImport" type="button">端末の記録を取り込む</button>
+</div>
 
 <style>
 .nav{display:flex;align-items:center;gap:8px;margin-top:14px}
@@ -199,6 +205,7 @@ textarea{min-height:76px;resize:vertical;display:block}
 <section id="v-conf" hidden></section>
 </main>
 
+<script src="./drive-sync.js"></script>
 <script>
 (function(){
 'use strict';
@@ -432,7 +439,7 @@ function rConf(){
   h+='<div class="card"><h2 class="h2">評価の基準</h2><p class="q">没頭と楽しませるは、毎日この4段階で付ける。</p>';
   ['flow','joy'].forEach(function(key){var sc=SCALES[key];h+='<p class="lv-t">'+sc.title+'</p><ul class="lv">'+sc.labels.map(function(l,i){return '<li><b>'+i+'</b><strong>'+l+'</strong><span>'+sc.crit[i]+'</span></li>';}).join('')+'</ul>';});
   h+='</div>';
-  h+='<div class="card"><h2 class="h2">判定の見かた</h2><p class="small" style="margin-top:6px">'+pill('floor')+' その週の床に届いた</p><p class="small">'+pill('onpace')+' 残りの日で床に届く</p><p class="small">'+pill('tight')+' 残りの日すべてで実施が必要</p><p class="small">'+pill('broken')+' その週はもう床に届かない</p><p class="small">週は、木曜が入る月の週として数えます。</p><p class="small">'+(S.mode==='db'?'記録はあなただけが読める場所に保存され、どの端末で開いても同じ内容が出ます。':S.mode==='local'?'この表示では、記録はこの端末のブラウザにだけ保存されます。':'保存先に接続しています。')+'</p></div>';
+  h+='<div class="card"><h2 class="h2">判定の見かた</h2><p class="small" style="margin-top:6px">'+pill('floor')+' その週の床に届いた</p><p class="small">'+pill('onpace')+' 残りの日で床に届く</p><p class="small">'+pill('tight')+' 残りの日すべてで実施が必要</p><p class="small">'+pill('broken')+' その週はもう床に届かない</p><p class="small">週は、木曜が入る月の週として数えます。</p><p class="small">'+(S.mode==='cloud'?'記録はあなただけが読める場所に保存され、どの端末で開いても同じ内容が出ます。':S.mode==='local'?'この表示では、記録はこの端末のブラウザにだけ保存されます。':'保存先に接続しています。')+'</p></div>';
   return h;
 }
 
@@ -449,59 +456,122 @@ function render(force){
   $('#v-'+S.view).innerHTML=RENDER[S.view]();
   var n=$('#notice');n.hidden=!S.notice;n.textContent=S.notice;
 }
-var SAVE_TXT={loading:'読み込み中',saved:'保存済み',saving:'保存中',local:'この端末に保存',error:'保存できませんでした'};
-function setSave(s){var el=$('#saveState');el.dataset.s=s;el.textContent=SAVE_TXT[s]||'';}
-
-/* ---------- 保存 ---------- */
-var col=null,dirty={},timers={},inflight={},retried={},loadTimer=null,gotCache=false;
-function anyPending(){return Object.keys(dirty).some(function(k){return dirty[k];})||Object.keys(inflight).some(function(k){return inflight[k];});}
-function bodyFor(id){
-  if(id==='cfg')return {habits:clone(S.cfg)};
-  if(id.indexOf('m-')===0){var m=mo(id.slice(2),true);return clone({month:m.month,review:m.review||{}});}
-  var ws=id.slice(2),w=wk(ws,true);if(ws>=mondayOf(today()))w.cfg=clone(S.cfg);
-  return clone({start:ws,days:w.days,review:w.review||{},cfg:w.cfg||null});
+// The original device-only records stay available until their owner imports them.
+var LINKED_KEY = 'kofuku-drive-linked-v1';
+function readLocal(key) {
+  try { return localStorage.getItem(key); } catch (_) { return null; }
 }
-function localSave(){try{localStorage.setItem(LS_KEY,JSON.stringify({cfg:S.cfg,weeks:S.weeks,months:S.months}));return true;}catch(e){return false;}}
-function markDirty(id){dirty[id]=true;setSave('saving');clearTimeout(timers[id]);timers[id]=setTimeout(function(){flush(id);},700);}
-function flush(id){
-  if(inflight[id]){timers[id]=setTimeout(function(){flush(id);},300);return;}
-  if(S.mode==='local'){dirty[id]=false;setSave(localSave()?'local':'error');return;}
-  if(!col)return;
-  inflight[id]=true;dirty[id]=false;
-  col.doc(id).set(bodyFor(id)).then(function(){
-    inflight[id]=false;retried[id]=false;if(!anyPending())setSave('saved');
-  },function(e){
-    inflight[id]=false;dirty[id]=true;
-    var code=e&&e.code;
-    if(code==='unavailable'&&!retried[id]){retried[id]=true;timers[id]=setTimeout(function(){flush(id);},1200+Math.random()*1200);return;}
-    setSave('error');
-    S.notice=code==='quota_exceeded'?'保存できる量の上限に達しました。古い記録を減らす必要があります。':code==='revoked'?'保存先との接続が切れました。ページを開き直してください。':'保存できませんでした。通信状況を確認して、もう一度操作してください。';
+function setStatus(kind, text) {
+  var el = $('#saveState');
+  el.dataset.s = kind;
+  el.textContent = text;
+}
+function showCloudStatus(kind, text) {
+  setStatus(kind, text);
+  $('#cloudConnect').textContent = drive.authenticated() ? '今すぐ同期' : 'Googleで記録を開く';
+  if (kind === 'error' || kind === 'offline') {
+    S.notice = text;
     render();
-  });
+  } else if (kind === 'saved' && S.notice) {
+    S.notice = '';
+    render();
+  }
 }
-function applySnap(snap){
-  snap.docs.forEach(function(doc){
-    var id=doc.id;if(dirty[id]||inflight[id])return;
-    var b=doc.data();if(!b)return;b=clone(b);
-    if(id==='cfg'){S.cfg=normCfg(b.habits);}
-    else if(id.indexOf('w-')===0){var ws=id.slice(2);S.weeks[ws]=normWeek(ws,b);}
-    else if(id.indexOf('m-')===0){var ym=id.slice(2);S.months[ym]=normMonth(ym,b);}
+function legacyFields(data) {
+  var out = {};
+  function set(key, value) {
+    if (value !== undefined && value !== null && value !== '') out[key] = value;
+  }
+  function floors(prefix, cfg) {
+    HABITS.forEach(function(h) { if (cfg && cfg[h.k]) set(prefix + h.k, cfg[h.k].f); });
+  }
+  floors('cfg/', data.cfg);
+  Object.entries(data.weeks || {}).forEach(function(pair) {
+    var ws = pair[0], week = pair[1];
+    floors('weeklyFloor/' + ws + '/', week.cfg);
+    Object.entries(week.days || {}).forEach(function(entry) {
+      var prefix = 'day/' + entry[0] + '/', d = entry[1];
+      HABITS.forEach(function(h) { if (d.h) set(prefix + h.k, d.h[h.k]); });
+      ['flow','joy','flowNote','joyNote'].forEach(function(k) { set(prefix + k, d[k]); });
+    });
+    REV.forEach(function(r) { if (week.review) set('week/' + ws + '/' + r[0], week.review[r[0]]); });
   });
-  var fresh=!(snap.metadata&&snap.metadata.fromCache);
-  if(fresh){clearTimeout(loadTimer);S.mode='db';S.canEdit=true;if(S.notice&&!anyPending())S.notice='';if(!anyPending())setSave('saved');}
-  else{gotCache=true;}
+  Object.entries(data.months || {}).forEach(function(pair) {
+    MREV.forEach(function(r) { if (pair[1].review) set('month/' + pair[0] + '/' + r[0], pair[1].review[r[0]]); });
+  });
+  return out;
+}
+function displayCloud(fields) {
+  S.cfg = defaultCfg(); S.weeks = {}; S.months = {};
+  fields.forEach(function(entry) {
+    var parts = entry.key.split('/'), type = parts[0], stamp = parts[1], key = parts[2], value = entry.value;
+    if (type === 'cfg') { S.cfg[stamp].f = value; return; }
+    if (type === 'day') {
+      var d = day(stamp, true);
+      if (HABITS.some(function(h){return h.k === key;})) d.h[key] = value;
+      else d[key] = value;
+    } else if (type === 'weeklyFloor') {
+      var w = wk(stamp, true);
+      if (!w.cfg) w.cfg = defaultCfg();
+      w.cfg[key].f = value;
+    } else if (type === 'week') wk(stamp, true).review[key] = value;
+    else if (type === 'month') mo(stamp, true).review[key] = value;
+  });
+  S.mode = 'cloud'; S.canEdit = true;
+  try { localStorage.setItem(LINKED_KEY, '1'); } catch (_) {}
+  var legacy = readLocal(LS_KEY);
+  var importable = false;
+  if (legacy) {
+    try { importable = Object.keys(legacyFields(JSON.parse(legacy))).some(function(k) { return !fields.has(k); }); }
+    catch (_) { S.notice = '以前の端末記録を読み込めませんでした。元の記録はこの端末にあります。'; }
+  }
+  $('#importCard').hidden = !importable;
   render();
 }
-function onLoadTimeout(){
-  if(S.canEdit)return;
-  if(gotCache){S.mode='db';S.canEdit=true;S.notice='最新の記録を確認できていません。表示は前回開いたときの内容かもしれません。';setSave('saved');}
-  else{S.notice='記録の保存先にまだ接続できていません。接続できると入力できるようになります。';}
-  render();
+var drive = window.KofukuDrive.create({
+  connecting: function() {
+    if (!drive.linked()) { S.canEdit = false; S.notice = 'Google Driveから記録を読み込んでいます。'; }
+    setStatus('loading', 'Google Driveに接続中');
+    render();
+  },
+  status: showCloudStatus,
+  view: displayCloud
+});
+function saveEdit(key, value, ws) {
+  var values = {}; values[key] = value;
+  if (ws && !wk(ws, true).cfg) {
+    wk(ws, true).cfg = clone(S.cfg);
+    HABITS.forEach(function(h) { values['weeklyFloor/' + ws + '/' + h.k] = S.cfg[h.k].f; });
+  }
+  if (key.startsWith('cfg/')) {
+    var cw = mondayOf(today()), id = key.slice(4), current = wk(cw);
+    if (current) {
+      if (!current.cfg) current.cfg = clone(S.cfg);
+      current.cfg[id].f = value;
+      values['weeklyFloor/' + cw + '/' + id] = value;
+    }
+  }
+  if (S.mode === 'cloud') { drive.submit(values, false); return; }
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({cfg:S.cfg,weeks:S.weeks,months:S.months}));
+    setStatus('local', 'この端末に保存');
+  } catch (_) { setStatus('error', 'この端末に保存できませんでした。'); }
 }
-function startLocal(){
-  try{var raw=localStorage.getItem(LS_KEY);if(raw){var o=JSON.parse(raw);S.cfg=normCfg(o.cfg);S.weeks={};Object.keys(o.weeks||{}).forEach(function(ws){S.weeks[ws]=normWeek(ws,o.weeks[ws]);});S.months={};Object.keys(o.months||{}).forEach(function(ym){S.months[ym]=normMonth(ym,o.months[ym]);});}}catch(e){}
-  S.mode='local';S.canEdit=true;S.notice='この表示では、記録はこの端末のブラウザにだけ保存されます。';setSave('local');render();
-}
+$('#cloudConnect').addEventListener('click', function() {
+  if (drive.authenticated()) drive.refresh(); else drive.connect();
+});
+$('#cloudImport').addEventListener('click', function() {
+  var raw = readLocal(LS_KEY);
+  if (!raw || !drive.linked() || !drive.authenticated()) { drive.connect(); return; }
+  try {
+    var count = drive.submit(legacyFields(JSON.parse(raw)), true);
+    $('#importCard').hidden = true;
+    S.notice = count ? count + '項目を取り込みました。Google Driveに保存しています。' : '端末の記録はすでにクラウドにあります。';
+    render();
+  } catch (_) {
+    S.notice = '端末の記録を取り込めませんでした。元の記録はこの端末にあります。'; render();
+  }
+});
 
 /* ---------- 操作 ---------- */
 function act(b){
@@ -521,11 +591,11 @@ function act(b){
     return;
   }
   if(!S.canEdit)return;
-  if(a==='tog'){var d=day(S.date,true);d.h[b.dataset.k]=!d.h[b.dataset.k];markDirty('w-'+mondayOf(S.date));render(true);return;}
-  if(a==='lvl'){var d2=day(S.date,true),key=b.dataset.key,v=Number(b.dataset.v);d2[key]=(d2[key]===v)?null:v;markDirty('w-'+mondayOf(S.date));render(true);return;}
+  if(a==='tog'){var d=day(S.date,true);d.h[b.dataset.k]=!d.h[b.dataset.k];saveEdit('day/'+S.date+'/'+b.dataset.k,d.h[b.dataset.k],mondayOf(S.date));render(true);return;}
+  if(a==='lvl'){var d2=day(S.date,true),key=b.dataset.key,v=Number(b.dataset.v);d2[key]=(d2[key]===v)?null:v;saveEdit('day/'+S.date+'/'+key,d2[key],mondayOf(S.date));render(true);return;}
   if(a==='cfg'){
     var c=S.cfg[b.dataset.k];c.f=clamp(c.f+Number(b.dataset.d),0,7);
-    markDirty('cfg');if(S.weeks[cw])markDirty('w-'+cw);render(true);return;
+    saveEdit('cfg/'+b.dataset.k,c.f);render(true);return;
   }
 }
 document.addEventListener('click',function(e){
@@ -541,40 +611,44 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('input',function(e){
   var el=e.target;if(!S.canEdit||!el.dataset)return;
-  if(el.dataset.note){day(S.date,true)[el.dataset.note]=el.value.slice(0,200);markDirty('w-'+mondayOf(S.date));}
-  else if(el.dataset.rev){wk(S.week,true).review[el.dataset.rev]=el.value.slice(0,1000);markDirty('w-'+S.week);}
-  else if(el.dataset.mrev){mo(S.month,true).review[el.dataset.mrev]=el.value.slice(0,1500);markDirty('m-'+S.month);}
+  if(el.dataset.note){day(S.date,true)[el.dataset.note]=el.value.slice(0,200);saveEdit('day/'+S.date+'/'+el.dataset.note,el.value.slice(0,200),mondayOf(S.date));}
+  else if(el.dataset.rev){wk(S.week,true).review[el.dataset.rev]=el.value.slice(0,1000);saveEdit('week/'+S.week+'/'+el.dataset.rev,el.value.slice(0,1000),S.week);}
+  else if(el.dataset.mrev){mo(S.month,true).review[el.dataset.mrev]=el.value.slice(0,1500);saveEdit('month/'+S.month+'/'+el.dataset.mrev,el.value.slice(0,1500));}
 });
 document.addEventListener('focusout',function(){setTimeout(function(){if(S.pending&&!editing())render();},0);});
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){Object.keys(dirty).forEach(function(id){if(dirty[id]){clearTimeout(timers[id]);flush(id);}});return;}
+  if(document.hidden)return;
   var t=today();
   if(t!==S.lastToday){var ow=mondayOf(S.lastToday);if(S.date===S.lastToday)S.date=t;if(S.week===ow)S.week=mondayOf(t);if(S.month===weekMonth(ow))S.month=weekMonth(mondayOf(t));S.lastToday=t;}
   render();
 });
 
 /* ---------- 起動 ---------- */
-function start(hot){
-  if(hot&&VIEWS.indexOf(hot.view)>=0){S.view=hot.view;if(hot.back&&VIEWS.indexOf(hot.back)>=0&&hot.back!=='conf')S.back=hot.back;if(hot.date&&hot.date<=today())S.date=hot.date;if(hot.week)S.week=hot.week;if(hot.month)S.month=hot.month;}
+function start() {
+  if (readLocal(LINKED_KEY)) {
+    S.canEdit = false;
+    S.notice = 'Googleで記録を開くと、前回の続きから入力できます。';
+    setStatus('offline', 'Google Driveへの接続待ち');
+  } else {
+    var raw = readLocal(LS_KEY);
+    if (raw) {
+      try {
+        var data = JSON.parse(raw);
+        S.cfg = normCfg(data.cfg);
+        Object.keys(data.weeks || {}).forEach(function(ws) { S.weeks[ws] = normWeek(ws, data.weeks[ws]); });
+        Object.keys(data.months || {}).forEach(function(ym) { S.months[ym] = normMonth(ym, data.months[ym]); });
+      } catch (_) {
+        S.canEdit = false; S.notice = '端末の記録を読み込めませんでした。'; setStatus('error', S.notice); render(true); return;
+      }
+    }
+    S.mode = 'local'; S.canEdit = true;
+    S.notice = '今はこの端末に保存します。スマホとPCで記録を共有するには「Googleで記録を開く」を押してください。';
+    setStatus('local', 'この端末に保存');
+  }
   render(true);
-  var cl=window.claude;
-  if(!cl||typeof cl.use!=='function'){startLocal();return;}
-  Promise.all([cl.use('db'),cl.use('user')]).then(function(r){
-    var db=r[0],user=r[1];if(!db||!user){startLocal();return;}
-    return user.id().then(function(uid){
-      if(!uid){startLocal();return;}
-      col=db.collection('data/users/'+uid);
-      loadTimer=setTimeout(onLoadTimeout,10000);
-      col.onSnapshot(applySnap,function(){
-        clearTimeout(loadTimer);S.canEdit=false;setSave('error');
-        S.notice='記録の保存先に接続できません。ページを開き直してください。';render(true);
-      });
-    });
-  }).catch(function(){startLocal();});
 }
-try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(function(){return {view:S.view,back:S.back,date:S.date,week:S.week,month:S.month};});}catch(e){}
-if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);
-else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+start();
+drive.finishSignIn();
 })();
 </script>
 </body>
