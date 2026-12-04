@@ -17,7 +17,7 @@ CONFIG = Path.home() / ".config" / "happiness-process"
 SESSION = CONFIG / "session"
 
 def call(path, payload, token=None):
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", "User-Agent": "HappinessProcess-Grok/1.0"}
     if token:
         headers["Authorization"] = "Bearer " + token
     request = Request(BASE + path, data=json.dumps(payload).encode(), headers=headers, method="POST")
