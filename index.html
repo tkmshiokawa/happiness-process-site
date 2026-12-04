@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>幸福はプロセスに宿る</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,6 +72,12 @@ textarea{min-height:76px;resize:vertical;display:block}
 
 <main class="wrap" id="main">
 <p class="notice" id="notice" hidden></p>
+<div class="card" id="pairCard" hidden>
+  <h2 class="h2">Grok Botを接続</h2>
+  <p class="small">接続コード <b id="pairCode"></b></p>
+  <p class="small" id="pairStatus" role="status"></p>
+  <button class="btn" id="pairApprove" type="button">このBotからの記録を許可</button>
+</div>
 <div class="card" id="importCard" hidden>
   <h2 class="h2">この端末の記録</h2>
   <p class="small">クラウドで未記入の項目を取り込みます。同じ項目に記録があるときは、クラウドの内容を優先します。</p>
@@ -205,7 +212,8 @@ textarea{min-height:76px;resize:vertical;display:block}
 <section id="v-conf" hidden></section>
 </main>
 
-<script src="./drive-sync.js"></script>
+<script src="./managed-sync.js?v=2"></script>
+<script src="./drive-sync.js?v=2"></script>
 <script>
 (function(){
 'use strict';

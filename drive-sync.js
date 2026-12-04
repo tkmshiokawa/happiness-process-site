@@ -63,6 +63,8 @@
   }
 
   function create(hooks) {
+    const service = window.KofukuService?.create();
+    let managed = false, floorsIndexed = false;
     const fields = new Map();
     const loaded = new Set();
     const memoryQueue = new Map();
@@ -112,6 +114,12 @@
       timer = setTimeout(sync, delay);
     }
     async function request(url, options = {}) {
+      if (managed) {
+        const target = new URL(url);
+        const id = target.pathname.slice('/drive/v3/files'.length);
+        const page = target.searchParams.get('pageToken');
+        return service.call('/files' + id + (page ? '?pageToken=' + encodeURIComponent(page) : ''));
+      }
       const res = await fetch(url, { ...options, credentials: 'omit', cache: 'no-store',
         headers: { ...options.headers, Authorization: 'Bearer ' + token } });
       if (res.status === 403) throw new Error('このアカウントのアプリ用データへのアクセスを確認してください。');
@@ -146,6 +154,12 @@
       } while (next);
     }
     async function writeRemote(events) {
+      if (managed) {
+        const file = await service.call('/files', {events});
+        await cached(file.id, events);
+        loaded.add(file.id);
+        return;
+      }
       const boundary = 'kofuku_' + crypto.randomUUID();
       const metadata = {name: fileName, mimeType: 'application/json', parents: ['appDataFolder']};
       const parts = [JSON.stringify(metadata), JSON.stringify({version: 1, events})];
@@ -166,6 +180,12 @@
         const read = needsRead || !ready;
         needsRead = false;
         if (read) await readRemote();
+        if (managed && read && !floorsIndexed) {
+          const floors = Array.from(fields.values()).filter(e => /^(cfg|weeklyFloor)\//.test(e.key));
+          for (let i=0;i<floors.length;i+=200) await service.call('/floor-index',{events:floors.slice(i,i+200)});
+          floorsIndexed = true;
+          service.pairing(true);
+        }
         const entries = queueEntries();
         const outgoing = new Map();
         for (const events of entries.values()) newest(outgoing, events);
@@ -181,9 +201,11 @@
           }
         }
         if (queueEntries().size) again = true;
+        if (managed && (batch.length || read)) await cached('owner-view-v2', Array.from(fields.values()));
         if (!again) hooks.status('saved', 'Google Driveに保存済み');
       } catch (e) {
         needsRead = true;
+        if (managed && !service.active()) { token = ''; expires = 0; }
         hooks.status(token ? 'error' : 'offline', e.message + (memoryQueue.size ? ' このページを開いたまま再接続してください。' : ' 未送信の変更はこの端末で保持します。'));
       } finally {
         syncing = false;
@@ -192,6 +214,16 @@
     }
     const stateKey = 'kofuku-drive-oauth-state';
     function connect() {
+      if (service) {
+        service.connect().catch(err => {
+          if (err.status === 503 && !managed) { connectLegacy(); return; }
+          hooks.status('error', err.message || 'Googleへの接続を開始できませんでした。');
+        });
+        return;
+      }
+      connectLegacy();
+    }
+    function connectLegacy() {
       const state = crypto.randomUUID();
       try { sessionStorage.setItem(stateKey, state); }
       catch (_) { hooks.status('error', 'Googleへの接続には、このブラウザのサイトデータを有効にしてください。'); return; }
@@ -211,6 +243,25 @@
       form.remove();
     }
     function finishSignIn() {
+      const fragment = new URLSearchParams(location.hash.slice(1));
+      if (!service || fragment.has('access_token') || fragment.has('error')) { finishLegacy(); return; }
+      service.resume().then(async active => {
+        service.pairing();
+        if (!active) return;
+        managed = true; token = 'managed'; expires = Infinity;
+        hooks.connecting();
+        const previous = await cached('owner-view-v2');
+        if (previous) {
+          merge(previous);
+          for (const events of queueEntries().values()) merge(events);
+          ready = true;
+          hooks.view(fields);
+        }
+        service.subscribe(() => schedule(true, 80));
+        schedule(true, 0);
+      }).catch(err => hooks.status('offline', err.message || 'Googleに接続し直してください。'));
+    }
+    function finishLegacy() {
       const result = new URLSearchParams(location.hash.slice(1));
       if (!result.has('access_token') && !result.has('error')) return;
       history.replaceState(null, '', location.pathname + location.search);
