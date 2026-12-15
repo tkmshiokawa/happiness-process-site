@@ -35,10 +35,10 @@ textarea{min-height:76px;resize:vertical;display:block}
 
 <style>
 .mast{padding:16px 0 10px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
 .state{margin:0;font-size:.74rem;letter-spacing:.08em;color:var(--muted)}
 .state[data-s="error"]{color:var(--bad);font-weight:700}
-.gear{border:1px solid var(--line);background:transparent;border-radius:10px;padding:0 14px;min-height:40px;font-size:.84rem;font-weight:700}
+.gear{white-space:nowrap;border:1px solid var(--line);background:transparent;border-radius:10px;padding:0 14px;min-height:40px;font-size:.84rem;font-weight:700}
 .gear[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mast h1{font-family:var(--display);font-weight:700;font-size:1.72rem;line-height:1.25;letter-spacing:.02em;margin:8px 0 0;text-wrap:balance}
 .lede{margin:8px 0 0;color:var(--muted);font-size:.86rem}
@@ -51,7 +51,7 @@ textarea{min-height:76px;resize:vertical;display:block}
       <button class="gear" type="button" data-act="conf" id="gear" aria-pressed="false">設定</button>
     </div>
     <h1>幸福はプロセスに宿る</h1>
-    <p class="lede">習慣は床を守る。没頭と、人を楽しませることは、毎日ふり返る。</p>
+    <p class="lede">決めた習慣の床を、週ごとに守る。守れない週が続いたら、仕組みを見直す。</p>
   </div>
 </header>
 
@@ -108,12 +108,6 @@ textarea{min-height:76px;resize:vertical;display:block}
 .hb-r{text-align:right}
 .hb-c{font-size:.74rem;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hb-c b{color:var(--ink);font-size:1rem}
-.sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.sc button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 2px;min-height:58px;font-size:.74rem;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.sc button em{font-style:normal;font-family:var(--display);font-weight:700;font-size:1.1rem;line-height:1}
-.sc button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.crit{margin:8px 0 10px;font-size:.84rem;min-height:1.65em}
-.crit.none{color:var(--muted)}
 </style>
 <section id="v-today">
   <div class="nav"><button class="nb" type="button" disabled aria-label="前の日">‹</button><div class="nav-c"><strong>今日</strong><span>読み込み中</span></div><button class="nb" type="button" disabled aria-label="次の日">›</button></div>
@@ -125,9 +119,9 @@ textarea{min-height:76px;resize:vertical;display:block}
     <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="日記"></button><div class="hb-m"><div class="hb-n">日記</div></div><div class="hb-r"><div class="hb-c">床6</div></div></div>
     <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="思索→アウトプット"></button><div class="hb-m"><div class="hb-n">思索→アウトプット</div></div><div class="hb-r"><div class="hb-c">床2</div></div></div>
     <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="インプット"></button><div class="hb-m"><div class="hb-n">インプット</div></div><div class="hb-r"><div class="hb-c">床6</div></div></div>
+    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="成長を支える"></button><div class="hb-m"><div class="hb-n">成長を支える</div></div><div class="hb-r"><div class="hb-c">床5</div></div></div>
+    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="感謝を伝える"></button><div class="hb-m"><div class="hb-n">感謝を伝える</div></div><div class="hb-r"><div class="hb-c">床6</div></div></div>
   </div>
-  <div class="card"><h2 class="h2">没頭</h2><p class="q">今日、どこまで没頭できたか。</p></div>
-  <div class="card"><h2 class="h2">楽しませる</h2><p class="q">今日、関わる人をどこまで楽しませられたか。</p></div>
 </section>
 
 <style>
@@ -149,17 +143,6 @@ textarea{min-height:76px;resize:vertical;display:block}
 .g-days span{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line)}
 .g-days span.on{background:var(--ink);color:var(--bg);box-shadow:none;font-weight:700}
 .alert{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bad-bg);color:var(--bad);font-size:.84rem;font-weight:500}
-.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 8px}
-.bc{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;color:var(--muted)}
-.bcol{display:flex;flex-direction:column;gap:3px;width:100%}
-.bcol i{height:9px;border-radius:3px;background:var(--line)}
-.bcol i.on{background:var(--accent)}
-.bcol.nil i{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
-.stat{font-size:.84rem;margin:0 0 8px}
-.stat b{font-family:var(--display);font-size:1.15rem}
-.notes{list-style:none;margin:0 0 4px;padding:0;font-size:.86rem}
-.notes li{padding:6px 0;border-top:1px dashed var(--line);overflow-wrap:anywhere}
-.notes li span{color:var(--muted);font-size:.76rem;margin-right:8px;font-variant-numeric:tabular-nums}
 .rv label{display:block;font-weight:700;font-size:.9rem;margin:14px 0 6px}
 .rv label:first-of-type{margin-top:4px}
 .btn{width:100%;min-height:46px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;font-weight:700;margin-top:12px}
@@ -177,16 +160,6 @@ textarea{min-height:76px;resize:vertical;display:block}
 .hist td.c-bad{background:var(--bad-bg);color:var(--bad);box-shadow:none;font-weight:700}
 .hist td.tot{box-shadow:none;font-weight:700;white-space:nowrap;padding-left:4px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:.74rem;color:var(--muted)}
-.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:4px 0 8px}
-.heat b{font-weight:500;font-size:.72rem;color:var(--muted);text-align:center}
-.heat span{height:28px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-variant-numeric:tabular-nums}
-.heat .nil{box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
-.l0{background:var(--line)}
-.l1{background:color-mix(in srgb,var(--accent) 30%,var(--surface))}
-.l2{background:color-mix(in srgb,var(--accent) 65%,var(--surface));color:var(--accent-ink)}
-.l3{background:var(--accent);color:var(--accent-ink)}
-.heat .out{opacity:.45}
-.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:3px}
 .dg{padding:10px 0;border-top:1px dashed var(--line);font-size:.86rem;overflow-wrap:anywhere}
 .dg:first-of-type{border-top:0;padding-top:2px}
 .dg h3{margin:0 0 4px;font-size:.78rem;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
@@ -202,37 +175,29 @@ textarea{min-height:76px;resize:vertical;display:block}
 .st{display:flex;align-items:center;gap:8px;flex:none}
 .st button{width:40px;height:40px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:1.1rem;line-height:1}
 .st b{min-width:1.6em;text-align:center;font-family:var(--display);font-size:1.2rem;font-variant-numeric:tabular-nums}
-.lv{margin:0 0 12px;padding:0;list-style:none;font-size:.86rem}
-.lv li{display:grid;grid-template-columns:1.4em 6em minmax(0,1fr);gap:6px;padding:5px 0;border-top:1px dashed var(--line)}
-.lv li:first-child{border-top:0}
-.lv li b{font-family:var(--display)}
-.lv li strong{font-weight:700}
-.lv-t{font-weight:700;margin:10px 0 2px;font-size:.9rem}
 </style>
 <section id="v-conf" hidden></section>
 </main>
 <footer class="wrap"><p class="small"><a style="color:inherit" href="./privacy.html">プライバシーポリシー</a></p></footer>
 
 <script src="./managed-sync.js?v=2"></script>
-<script src="./drive-sync.js?v=2"></script>
+<script src="./drive-sync.js?v=3"></script>
 <script>
 (function(){
 'use strict';
+/* 追加した習慣は since の日から数える。それより前の週は判定しない */
+var NEW_SINCE='2026-12-16';
 var HABITS=[
   {k:'en',name:'英語（話す）',f:5},
   {k:'ex',name:'運動',f:4},
   {k:'di',name:'日記',f:6},
   {k:'th',name:'思索→アウトプット',f:2},
-  {k:'in',name:'インプット',f:6}
+  {k:'in',name:'インプット',f:6},
+  {k:'so',name:'成長を支える',f:5,since:NEW_SINCE},
+  {k:'go',name:'感謝を伝える',f:6,since:NEW_SINCE}
 ];
 var DOW=['月','火','水','木','金','土','日'];
-var SCALES={
-  flow:{title:'没頭',q:'今日、どこまで没頭できたか。',labels:['散漫','途切れがち','集中','没入'],
-    crit:['終始、気が散っていた','集中しても続かず、途切れがちだった','まとまった時間、ひとつのことに集中できた','時間を忘れるほど入り込んだ'],note:'flowNote',ph:'何に没頭したか（任意）'},
-  joy:{title:'楽しませる',q:'今日、関わる人をどこまで楽しませられたか。',labels:['関われず','用件のみ','向き合えた','楽しませた'],
-    crit:['人と向き合う余裕がなかった','やりとりは用件だけで終わった','用件以外の話をして、相手に注意を向けていた','相手が楽しそうだった場面を、具体的に思い出せる'],note:'joyNote',ph:'誰と、どんな場面だったか（任意）'}
-};
-var ST={floor:['床クリア','p-ok'],onpace:['順調','p-mute'],tight:['余白なし','p-warn'],broken:['床割れ','p-bad']};
+var ST={floor:['床クリア','p-ok'],start:['開始週','p-mute'],onpace:['順調','p-mute'],tight:['余白なし','p-warn'],broken:['床割れ','p-bad']};
 var REV=[
   ['q1','床を割った習慣はあるか。何が何に食われたか'],
   ['q2','時間を忘れた瞬間はあったか。何をしていたときか'],
@@ -276,68 +241,60 @@ function wk(ws,create){var w=S.weeks[ws];if(!w&&create){w=S.weeks[ws]={start:ws,
 function mo(ym,create){var m=S.months[ym];if(!m&&create){m=S.months[ym]={month:ym,review:{}};}return m||null;}
 function day(ds,create){var w=wk(mondayOf(ds),create);if(!w)return null;if(!w.days[ds]&&create)w.days[ds]={h:{},flow:null,joy:null,flowNote:'',joyNote:''};return w.days[ds]||null;}
 function cfgFor(ws){var cw=mondayOf(today());var w=S.weeks[ws];return (ws<cw&&w&&w.cfg)?w.cfg:S.cfg;}
+function applies(hb,ws){return !hb.since||addDays(ws,6)>=hb.since;}
+function isStartWeek(hb,ws){return !!hb.since&&hb.since>ws&&mondayOf(hb.since)===ws;}
+function habitsFor(ws){return HABITS.filter(function(h){return applies(h,ws);});}
+/* 開始週は床を表示するだけで、判定はしない */
+function floorFor(ws,hb){return cfgFor(ws)[hb.k].f;}
 function count(ws,k){var w=S.weeks[ws];if(!w)return 0;var n=0;for(var i=0;i<7;i++){var d=w.days[addDays(ws,i)];if(d&&d.h&&d.h[k])n++;}return n;}
-function status(ws,k){
-  var t=today(),cw=mondayOf(t),f=cfgFor(ws)[k].f,n=count(ws,k);
+function status(ws,hb){
+  var t=today(),cw=mondayOf(t),f=floorFor(ws,hb),n=count(ws,hb.k);
+  if(isStartWeek(hb,ws))return 'start';
   if(n>=f)return 'floor';
   if(ws<cw)return 'broken';
   if(ws>cw)return 'onpace';
-  var dt=day(t);var doneToday=!!(dt&&dt.h&&dt.h[k]);
+  var dt=day(t);var doneToday=!!(dt&&dt.h&&dt.h[hb.k]);
   var remaining=(6-dowIdx(t))+(doneToday?0:1);var need=f-n;
   if(need>remaining)return 'broken';
   if(need===remaining)return 'tight';
   return 'onpace';
 }
-function tally(ws){var c={floor:0,onpace:0,tight:0,broken:0};HABITS.forEach(function(h){c[status(ws,h.k)]++;});return c;}
-function streak(ws,k){var n=0,w=ws;while(n<52&&S.weeks[w]&&status(w,k)==='broken'){n++;w=addDays(w,-7);}return n;}
-function levelStats(wl,key){var rec=0,solid=0;wl.forEach(function(ws){for(var i=0;i<7;i++){var d=day(addDays(ws,i));if(d&&typeof d[key]==='number'){rec++;if(d[key]>=2)solid++;}}});return {rec:rec,solid:solid};}
+function tally(ws){var c={floor:0,onpace:0,tight:0,broken:0,start:0};habitsFor(ws).forEach(function(h){c[status(ws,h)]++;});return c;}
+function streak(ws,hb){var n=0,w=ws;while(n<52&&S.weeks[w]&&applies(hb,w)&&status(w,hb)==='broken'){n++;w=addDays(w,-7);}return n;}
 function pill(st){return '<span class="pill '+ST[st][1]+'">'+ST[st][0]+'</span>';}
-function names(ws,st){return HABITS.filter(function(h){return status(ws,h.k)===st;}).map(function(h){return h.name;});}
+function names(ws,st){return habitsFor(ws).filter(function(h){return status(ws,h)===st;}).map(function(h){return h.name;});}
 function navBar(prev,next,title,tag,nextOff,lblPrev,lblNext){
   return '<div class="nav"><button class="nb" type="button" data-act="'+prev+'" aria-label="'+lblPrev+'">‹</button><div class="nav-c"><strong>'+title+'</strong><span>'+(tag||'&nbsp;')+'</span></div><button class="nb" type="button" data-act="'+next+'"'+(nextOff?' disabled':'')+' aria-label="'+lblNext+'">›</button></div>';
 }
 
 /* ---------- 今日 ---------- */
 function rToday(){
-  var ds=S.date,ws=mondayOf(ds),t=today(),cw=mondayOf(t),d=day(ds)||{h:{},flow:null,joy:null,flowNote:'',joyNote:''},cfg=cfgFor(ws),dis=S.canEdit?'':' disabled';
+  var ds=S.date,ws=mondayOf(ds),t=today(),cw=mondayOf(t),d=day(ds)||{h:{}},dis=S.canEdit?'':' disabled';
   var tag=ds===t?'今日':(ds===addDays(t,-1)?'昨日':'');
   var h=navBar('prevDay','nextDay',md(ds)+'（'+DOW[dowIdx(ds)]+'）',tag,ds>=t,'前の日','次の日');
   var c=tally(ws),tone='',msg='';
   if(ws<cw){tone=c.broken?'bad':'ok';msg='この週の結果：床割れ '+c.broken+'・床クリア '+c.floor;}
   else if(c.broken){tone='bad';msg='今週、床に届かない習慣があります：'+esc(names(ws,'broken').join('、'))+'。何に食われたかを「今週」に残しておきましょう。';}
   else if(c.tight){tone='warn';msg=esc(names(ws,'tight').join('、'))+' は、残りの日すべてで実施すれば床を守れます。';}
-  else if(c.onpace===0){tone='ok';msg='今週の床はすべて守れています。';}
+  else if(c.onpace===0&&c.start===0){tone='ok';msg='今週の床はすべて守れています。';}
   else{msg='いまのところ、すべて床を守れるペースです。';}
   h+='<p class="head" data-t="'+tone+'">'+msg+'</p>';
   h+='<div class="card"><h2 class="h2">習慣</h2><p class="q">やったものを押す。右は今週の回数と床。</p>';
   HABITS.forEach(function(hb){
-    var on=!!(d.h&&d.h[hb.k]),n=count(ws,hb.k),st=status(ws,hb.k),strip='';
-    for(var i=0;i<7;i++){var x=addDays(ws,i),dx=day(x),cls=[];if(dx&&dx.h&&dx.h[hb.k])cls.push('on');else if(x>t)cls.push('fut');if(x===ds)cls.push('cur');strip+='<i class="'+cls.join(' ')+'"></i>';}
-    h+='<div class="hb"><button class="tg" type="button" data-act="tog" data-k="'+hb.k+'" aria-pressed="'+on+'" aria-label="'+esc(hb.name)+'"'+dis+'></button><div class="hb-m"><div class="hb-n">'+esc(hb.name)+'</div><div class="strip" aria-hidden="true">'+strip+'</div></div><div class="hb-r">'+pill(st)+'<div class="hb-c"><b>'+n+'</b>回／床'+cfg[hb.k].f+'</div></div></div>';
+    if(hb.since&&ds<hb.since)return;
+    var on=!!(d.h&&d.h[hb.k]),n=count(ws,hb.k),st=status(ws,hb),strip='';
+    for(var i=0;i<7;i++){var x=addDays(ws,i),dx=day(x),cls=[];if(dx&&dx.h&&dx.h[hb.k])cls.push('on');else if(x>t||(hb.since&&x<hb.since))cls.push('fut');if(x===ds)cls.push('cur');strip+='<i class="'+cls.join(' ')+'"></i>';}
+    h+='<div class="hb"><button class="tg" type="button" data-act="tog" data-k="'+hb.k+'" aria-pressed="'+on+'" aria-label="'+esc(hb.name)+'"'+dis+'></button><div class="hb-m"><div class="hb-n">'+esc(hb.name)+'</div><div class="strip" aria-hidden="true">'+strip+'</div></div><div class="hb-r">'+pill(st)+'<div class="hb-c"><b>'+n+'</b>回／床'+floorFor(ws,hb)+'</div></div></div>';
   });
   h+='</div>';
-  ['flow','joy'].forEach(function(key){
-    var sc=SCALES[key],v=typeof d[key]==='number'?d[key]:null;
-    h+='<div class="card"><h2 class="h2">'+sc.title+'</h2><p class="q">'+sc.q+'</p><div class="sc" role="group" aria-label="'+sc.title+'の度合い">';
-    sc.labels.forEach(function(l,i){h+='<button type="button" data-act="lvl" data-key="'+key+'" data-v="'+i+'" aria-pressed="'+(v===i)+'" title="'+sc.crit[i]+'"'+dis+'><em>'+i+'</em>'+l+'</button>';});
-    h+='</div><p class="crit'+(v===null?' none':'')+'">'+(v===null?'まだ付けていません。基準は「設定」にあります。':sc.crit[v])+'</p><input type="text" id="note-'+key+'" data-note="'+sc.note+'" value="'+esc(d[sc.note]||'')+'" placeholder="'+sc.ph+'" maxlength="200" aria-label="'+sc.ph+'"'+dis+'></div>';
-  });
   return h;
 }
 
 /* ---------- 今週 ---------- */
 function gauge(ws,hb){
-  var f=cfgFor(ws)[hb.k].f,n=count(ws,hb.k),st=status(ws,hb.k),cells='',days='';
+  var f=floorFor(ws,hb),n=count(ws,hb.k),st=status(ws,hb),cells='',days='';
   for(var i=0;i<7;i++){cells+='<i class="'+(i<n?'on':'')+'"></i>';var dx=day(addDays(ws,i));days+='<span class="'+((dx&&dx.h&&dx.h[hb.k])?'on':'')+'">'+DOW[i]+'</span>';}
   return '<div class="g"><div class="g-top"><span class="g-name">'+esc(hb.name)+'</span>'+pill(st)+'</div><div class="g-box" data-s="'+st+'"><div class="g-cells">'+cells+'</div><div class="g-m" style="left:'+(f/7*100)+'%"><span>床 '+f+'</span></div></div><div class="g-top"><div class="g-days" aria-label="実施した曜日">'+days+'</div><div class="g-num"><b>'+n+'</b>回</div></div></div>';
-}
-function bars(ws,key){
-  var s='';for(var i=0;i<7;i++){var d=day(addDays(ws,i)),v=(d&&typeof d[key]==='number')?d[key]:null;s+='<div class="bc"><div class="bcol'+(v===null?' nil':'')+'">'+[3,2,1].map(function(l){return '<i class="'+(v!==null&&v>=l?'on':'')+'"></i>';}).join('')+'</div><span>'+DOW[i]+'</span></div>';}
-  return s;
-}
-function noteList(ws,noteKey){
-  var s='';for(var i=0;i<7;i++){var ds=addDays(ws,i),d=day(ds);if(d&&d[noteKey])s+='<li><span>'+md(ds)+'（'+DOW[i]+'）</span>'+esc(d[noteKey])+'</li>';}
-  return s?'<ul class="notes">'+s+'</ul>':'';
 }
 function copyBlock(label){
   var h='<button class="btn" type="button" data-act="copy" data-label="'+label+'">'+label+'</button>';
@@ -345,61 +302,48 @@ function copyBlock(label){
   return h;
 }
 function rWeek(){
-  var ws=S.week,t=today(),cw=mondayOf(t),w=S.weeks[ws]||{review:{}},dis=S.canEdit?'':' disabled';
+  var ws=S.week,t=today(),cw=mondayOf(t),w=S.weeks[ws]||{review:{}},dis=S.canEdit?'':' disabled',list=habitsFor(ws);
   var tag=ws===cw?'今週':(ws===addDays(cw,-7)?'先週':'');
   var h=navBar('prevWeek','nextWeek',md(ws)+'（月）– '+md(addDays(ws,6))+'（日）',tag,ws>=cw,'前の週','次の週');
   var c=tally(ws);
   h+='<div class="sum"><span class="pill p-bad">床割れ '+c.broken+'</span>'+(ws===cw?'<span class="pill p-warn">余白なし '+c.tight+'</span><span class="pill p-mute">順調 '+c.onpace+'</span>':'')+'<span class="pill p-ok">床クリア '+c.floor+'</span></div>';
   h+='<div class="card"><h2 class="h2">習慣と床</h2><p class="q">縦の線が床。線に届けば、その週は守れている。</p>';
-  HABITS.forEach(function(hb){h+=gauge(ws,hb);});
-  HABITS.forEach(function(hb){var n=streak(ws,hb.k);if(n>=2)h+='<p class="alert">'+esc(hb.name)+'：'+n+'週連続の床割れ。意志ではなく、時間配分か仕組みを変える合図です。</p>';});
+  list.forEach(function(hb){h+=gauge(ws,hb);});
+  list.forEach(function(hb){var n=streak(ws,hb);if(n>=2)h+='<p class="alert">'+esc(hb.name)+'：'+n+'週連続の床割れ。意志ではなく、時間配分か仕組みを変える合図です。</p>';});
   h+='</div>';
-  ['flow','joy'].forEach(function(key){
-    var sc=SCALES[key],s=levelStats([ws],key);
-    h+='<div class="card"><h2 class="h2">'+sc.title+'</h2><p class="q">日ごとの度合い（0〜3）。枠だけの日は未記録。</p><div class="bars" aria-hidden="true">'+bars(ws,key)+'</div><p class="stat">「'+sc.labels[2]+'」以上 <b>'+s.solid+'</b>日（記録 '+s.rec+'日）</p>'+noteList(ws,sc.note)+'</div>';
-  });
   h+='<div class="card rv"><h2 class="h2">週のふり返り</h2><p class="q">週に一度、この3問だけ。</p>';
   REV.forEach(function(r,i){h+='<label for="rev-'+r[0]+'">'+(i+1)+'. '+r[1]+'</label><textarea id="rev-'+r[0]+'" data-rev="'+r[0]+'" maxlength="1000"'+dis+'>'+esc((w.review&&w.review[r[0]])||'')+'</textarea>';});
   h+=copyBlock('この週のまとめをコピー')+'</div>';
   return h;
 }
 function weekText(ws){
-  var cfg=cfgFor(ws),w=S.weeks[ws]||{review:{}},L=[];
+  var w=S.weeks[ws]||{review:{}},L=[];
   L.push('幸福はプロセスに宿る｜週次 '+md(ws)+'（月）–'+md(addDays(ws,6))+'（日）');
   L.push('');L.push('■ 習慣（回数／床）');
-  HABITS.forEach(function(hb){L.push('・'+hb.name+'：'+count(ws,hb.k)+'／'+cfg[hb.k].f+'　'+ST[status(ws,hb.k)][0]);});
-  ['flow','joy'].forEach(function(key){
-    var sc=SCALES[key],s=levelStats([ws],key);L.push('');L.push('■ '+sc.title+'：「'+sc.labels[2]+'」以上 '+s.solid+'日（記録 '+s.rec+'日）');
-    for(var i=0;i<7;i++){var ds=addDays(ws,i),d=day(ds);if(d&&(typeof d[key]==='number'||d[sc.note]))L.push('・'+md(ds)+'（'+DOW[i]+'）'+(typeof d[key]==='number'?' '+d[key]+' '+sc.labels[d[key]]:'')+(d[sc.note]?'｜'+d[sc.note]:''));}
-  });
+  habitsFor(ws).forEach(function(hb){L.push('・'+hb.name+'：'+count(ws,hb.k)+'／'+floorFor(ws,hb)+'　'+ST[status(ws,hb)][0]);});
   L.push('');L.push('■ 週のふり返り');
   REV.forEach(function(r,i){L.push((i+1)+'. '+r[1]);L.push('　'+(((w.review&&w.review[r[0]])||'（未記入）').replace(/\n/g,'\n　')));});
   return L.join('\n');
 }
 
 /* ---------- 今月 ---------- */
-function monthHabit(wl,k){
+function monthHabit(wl,hb){
   var cw=mondayOf(today()),kept=0,broke=0,cells=[];
   wl.forEach(function(ws){
-    if(ws>cw||!S.weeks[ws]){cells.push({n:null,st:''});return;}
-    var st=status(ws,k);if(st==='floor')kept++;if(st==='broken')broke++;
-    cells.push({n:count(ws,k),st:st});
+    if(ws>cw||!S.weeks[ws]||!applies(hb,ws)){cells.push({n:null,st:''});return;}
+    var st=status(ws,hb);if(st==='floor')kept++;if(st==='broken')broke++;
+    cells.push({n:count(ws,hb.k),st:st});
   });
   return {kept:kept,broke:broke,cells:cells};
 }
-function heat(ym,wl,key){
-  var s='';DOW.forEach(function(x){s+='<b>'+x+'</b>';});
-  wl.forEach(function(ws){for(var i=0;i<7;i++){var ds=addDays(ws,i),d=day(ds),v=(d&&typeof d[key]==='number')?d[key]:null;
-    s+='<span class="'+(v===null?'nil':'l'+v)+(ds.slice(0,7)!==ym?' out':'')+'">'+parse(ds).getDate()+'</span>';}});
-  return s;
-}
+function monthHabits(wl){return HABITS.filter(function(hb){return wl.some(function(ws){return applies(hb,ws);});});}
 function rMonth(){
   var ym=S.month,cw=mondayOf(today()),cm=weekMonth(cw),wl=weeksOfMonth(ym),m=S.months[ym]||{review:{}},dis=S.canEdit?'':' disabled';
   var tag=ym===cm?'今月':(ym===addMonth(cm,-1)?'先月':'');
   var h=navBar('prevMonth','nextMonth',ymLabel(ym),tag,ym>=cm,'前の月','次の月');
   var rows='',kept=0,broke=0,alerts='';
-  HABITS.forEach(function(hb){
-    var r=monthHabit(wl,hb.k);kept+=r.kept;broke+=r.broke;
+  monthHabits(wl).forEach(function(hb){
+    var r=monthHabit(wl,hb);kept+=r.kept;broke+=r.broke;
     rows+='<tr><th class="rowh" scope="row">'+esc(hb.name)+'</th>';
     r.cells.forEach(function(c){rows+=c.n===null?'<td>–</td>':'<td class="'+(c.st==='floor'?'c-ok':c.st==='broken'?'c-bad':'')+'">'+c.n+'</td>';});
     rows+='<td class="tot">'+((r.kept+r.broke)?r.kept+'／'+(r.kept+r.broke):'–')+'</td></tr>';
@@ -409,10 +353,6 @@ function rMonth(){
   h+='<div class="card"><h2 class="h2">習慣と床</h2><p class="q">列は週（月曜の日付）、数字は回数。右端は床を守れた週の数。</p><div class="hist"><table><thead><tr><th></th>';
   wl.forEach(function(ws){h+='<th scope="col">'+md(ws)+'</th>';});
   h+='<th scope="col">守れた週</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="legend"><span class="pill p-bad">床割れ</span><span class="pill p-ok">床クリア</span><span>色なしは進行中の週</span></div>'+alerts+'</div>';
-  ['flow','joy'].forEach(function(key){
-    var sc=SCALES[key],s=levelStats(wl,key);
-    h+='<div class="card"><h2 class="h2">'+sc.title+'</h2><p class="q">色が濃いほど度合いが高い。枠だけの日は未記録。</p><div class="heat" aria-hidden="true">'+heat(ym,wl,key)+'</div><p class="stat">「'+sc.labels[2]+'」以上 <b>'+s.solid+'</b>日（記録 '+s.rec+'日）</p><div class="legend">'+sc.labels.map(function(l,i){return '<span><i class="sw l'+i+'"></i>'+i+' '+l+'</span>';}).join('')+'</div></div>';
-  });
   var dg='';
   wl.forEach(function(ws){var w=S.weeks[ws];if(!w||!w.review)return;var p='';REV.forEach(function(r,i){if(w.review[r[0]])p+='<p><b>'+(i+1)+'</b>'+esc(w.review[r[0]])+'</p>';});if(p)dg+='<div class="dg"><h3>'+md(ws)+'–'+md(addDays(ws,6))+' の週</h3>'+p+'</div>';});
   h+='<div class="card"><h2 class="h2">週のふり返りから</h2><p class="q">各週に書いた3問の答え。月のふり返りの素材。</p>'+(dg||'<p class="small" style="margin-top:0">この月の週のふり返りは、まだ書かれていません。</p>')+'</div>';
@@ -425,9 +365,8 @@ function monthText(ym){
   var wl=weeksOfMonth(ym),m=S.months[ym]||{review:{}},L=[];
   L.push('幸福はプロセスに宿る｜月次 '+ymLabel(ym));
   L.push('');L.push('■ 習慣（週ごとの回数｜床を守れた週）　週：'+wl.map(md).join('・'));
-  HABITS.forEach(function(hb){var r=monthHabit(wl,hb.k);L.push('・'+hb.name+'：'+r.cells.map(function(c){return c.n===null?'–':c.n+(c.st==='broken'?'×':'');}).join(' ')+'｜'+((r.kept+r.broke)?r.kept+'／'+(r.kept+r.broke):'–'));});
+  monthHabits(wl).forEach(function(hb){var r=monthHabit(wl,hb);L.push('・'+hb.name+'：'+r.cells.map(function(c){return c.n===null?'–':c.n+(c.st==='broken'?'×':'');}).join(' ')+'｜'+((r.kept+r.broke)?r.kept+'／'+(r.kept+r.broke):'–'));});
   L.push('　（×は床割れ）');
-  ['flow','joy'].forEach(function(key){var sc=SCALES[key],s=levelStats(wl,key);L.push('');L.push('■ '+sc.title+'：「'+sc.labels[2]+'」以上 '+s.solid+'日（記録 '+s.rec+'日）');});
   var any=false;
   wl.forEach(function(ws){var w=S.weeks[ws];if(!w||!w.review)return;var p=[];REV.forEach(function(r,i){if(w.review[r[0]])p.push('　'+(i+1)+'. '+w.review[r[0]].replace(/\n/g,'\n　　'));});if(p.length){if(!any){L.push('');L.push('■ 週のふり返りから');any=true;}L.push('・'+md(ws)+'–'+md(addDays(ws,6)));L=L.concat(p);}});
   L.push('');L.push('■ 月のふり返り');
@@ -437,18 +376,15 @@ function monthText(ym){
 
 /* ---------- 設定 ---------- */
 function rConf(){
-  var dis=S.canEdit?'':' disabled';
   var h='<div class="nav"><button class="nb" type="button" data-act="back" aria-label="戻る">‹</button><div class="nav-c"><strong>設定</strong><span>&nbsp;</span></div><span class="nb-sp"></span></div>';
   h+='<div class="card"><h2 class="h2">床</h2><p class="q">1週間（月曜はじまり）に最低限守る回数。</p>';
   HABITS.forEach(function(hb){
     var f=S.cfg[hb.k].f;
     h+='<div class="bs"><div class="bs-n">'+esc(hb.name)+'</div><div class="st"><button type="button" data-act="cfg" data-k="'+hb.k+'" data-d="-1" aria-label="'+esc(hb.name)+'の床を減らす"'+((f<=0||!S.canEdit)?' disabled':'')+'>−</button><b>'+f+'</b><button type="button" data-act="cfg" data-k="'+hb.k+'" data-d="1" aria-label="'+esc(hb.name)+'の床を増やす"'+((f>=7||!S.canEdit)?' disabled':'')+'>＋</button></div></div>';
   });
-  h+='<p class="small">変えると今週から反映されます。過ぎた週は、その週の床のまま判定します。</p></div>';
-  h+='<div class="card"><h2 class="h2">評価の基準</h2><p class="q">没頭と楽しませるは、毎日この4段階で付ける。</p>';
-  ['flow','joy'].forEach(function(key){var sc=SCALES[key];h+='<p class="lv-t">'+sc.title+'</p><ul class="lv">'+sc.labels.map(function(l,i){return '<li><b>'+i+'</b><strong>'+l+'</strong><span>'+sc.crit[i]+'</span></li>';}).join('')+'</ul>';});
-  h+='</div>';
-  h+='<div class="card"><h2 class="h2">判定の見かた</h2><p class="small" style="margin-top:6px">'+pill('floor')+' その週の床に届いた</p><p class="small">'+pill('onpace')+' 残りの日で床に届く</p><p class="small">'+pill('tight')+' 残りの日すべてで実施が必要</p><p class="small">'+pill('broken')+' その週はもう床に届かない</p><p class="small">週は、木曜が入る月の週として数えます。</p><p class="small">'+(S.mode==='cloud'?'記録はあなただけが読める場所に保存され、どの端末で開いても同じ内容が出ます。':S.mode==='local'?'この表示では、記録はこの端末のブラウザにだけ保存されます。':'保存先に接続しています。')+'</p></div>';
+  h+='<p class="small">変えると今週から反映されます。過ぎた週は、その週の床のまま判定します。</p>';
+  h+='<p class="small">追加した2項目は '+md(NEW_SINCE)+' から数えます。それより前の週は判定しません。週の途中から始めた開始週（'+md(mondayOf(NEW_SINCE))+'の週）も、回数を数えるだけで判定はしません。</p></div>';
+  h+='<div class="card"><h2 class="h2">判定の見かた</h2><p class="small" style="margin-top:6px">'+pill('floor')+' その週の床に届いた</p><p class="small">'+pill('onpace')+' 残りの日で床に届く</p><p class="small">'+pill('tight')+' 残りの日すべてで実施が必要</p><p class="small">'+pill('broken')+' その週はもう床に届かない</p><p class="small">'+pill('start')+' 週の途中から始めた項目。判定は翌週から</p><p class="small">週は、木曜が入る月の週として数えます。</p><p class="small">'+(S.mode==='cloud'?'記録はあなただけが読める場所に保存され、どの端末で開いても同じ内容が出ます。':S.mode==='local'?'この表示では、記録はこの端末のブラウザにだけ保存されます。':'保存先に接続しています。')+'</p></div>';
   return h;
 }
 
@@ -491,16 +427,16 @@ function legacyFields(data) {
   function set(key, value) {
     if (value !== undefined && value !== null && value !== '') out[key] = value;
   }
-  function floors(prefix, cfg) {
-    HABITS.forEach(function(h) { if (cfg && cfg[h.k]) set(prefix + h.k, cfg[h.k].f); });
+  function floors(prefix, cfg, habits = HABITS) {
+    habits.forEach(function(h) { if (cfg && cfg[h.k]) set(prefix + h.k, cfg[h.k].f); });
   }
   floors('cfg/', data.cfg);
   Object.entries(data.weeks || {}).forEach(function(pair) {
     var ws = pair[0], week = pair[1];
-    floors('weeklyFloor/' + ws + '/', week.cfg);
+    floors('weeklyFloor/' + ws + '/', week.cfg, habitsFor(ws));
     Object.entries(week.days || {}).forEach(function(entry) {
       var prefix = 'day/' + entry[0] + '/', d = entry[1];
-      HABITS.forEach(function(h) { if (d.h) set(prefix + h.k, d.h[h.k]); });
+      HABITS.forEach(function(h) { if (d.h && (!h.since || entry[0] >= h.since)) set(prefix + h.k, d.h[h.k]); });
       ['flow','joy','flowNote','joyNote'].forEach(function(k) { set(prefix + k, d[k]); });
     });
     REV.forEach(function(r) { if (week.review) set('week/' + ws + '/' + r[0], week.review[r[0]]); });
@@ -510,7 +446,11 @@ function legacyFields(data) {
   });
   return out;
 }
-function displayCloud(fields) {
+function displayCloud(fields, habitNames) {
+  // Personal labels come only from the owner-authenticated service.
+  HABITS.forEach(function(h) {
+    if (h.since && typeof habitNames?.[h.k] === 'string') h.name = habitNames[h.k];
+  });
   S.cfg = defaultCfg(); S.weeks = {}; S.months = {};
   fields.forEach(function(entry) {
     var parts = entry.key.split('/'), type = parts[0], stamp = parts[1], key = parts[2], value = entry.value;
@@ -550,7 +490,7 @@ function saveEdit(key, value, ws) {
   var values = {}; values[key] = value;
   if (ws && !wk(ws, true).cfg) {
     wk(ws, true).cfg = clone(S.cfg);
-    HABITS.forEach(function(h) { values['weeklyFloor/' + ws + '/' + h.k] = S.cfg[h.k].f; });
+    habitsFor(ws).forEach(function(h) { values['weeklyFloor/' + ws + '/' + h.k] = S.cfg[h.k].f; });
   }
   if (key.startsWith('cfg/')) {
     var cw = mondayOf(today()), id = key.slice(4), current = wk(cw);
@@ -601,7 +541,6 @@ function act(b){
   }
   if(!S.canEdit)return;
   if(a==='tog'){var d=day(S.date,true);d.h[b.dataset.k]=!d.h[b.dataset.k];saveEdit('day/'+S.date+'/'+b.dataset.k,d.h[b.dataset.k],mondayOf(S.date));render(true);return;}
-  if(a==='lvl'){var d2=day(S.date,true),key=b.dataset.key,v=Number(b.dataset.v);d2[key]=(d2[key]===v)?null:v;saveEdit('day/'+S.date+'/'+key,d2[key],mondayOf(S.date));render(true);return;}
   if(a==='cfg'){
     var c=S.cfg[b.dataset.k];c.f=clamp(c.f+Number(b.dataset.d),0,7);
     saveEdit('cfg/'+b.dataset.k,c.f);render(true);return;
@@ -620,8 +559,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('input',function(e){
   var el=e.target;if(!S.canEdit||!el.dataset)return;
-  if(el.dataset.note){day(S.date,true)[el.dataset.note]=el.value.slice(0,200);saveEdit('day/'+S.date+'/'+el.dataset.note,el.value.slice(0,200),mondayOf(S.date));}
-  else if(el.dataset.rev){wk(S.week,true).review[el.dataset.rev]=el.value.slice(0,1000);saveEdit('week/'+S.week+'/'+el.dataset.rev,el.value.slice(0,1000),S.week);}
+  if(el.dataset.rev){wk(S.week,true).review[el.dataset.rev]=el.value.slice(0,1000);saveEdit('week/'+S.week+'/'+el.dataset.rev,el.value.slice(0,1000),S.week);}
   else if(el.dataset.mrev){mo(S.month,true).review[el.dataset.mrev]=el.value.slice(0,1500);saveEdit('month/'+S.month+'/'+el.dataset.mrev,el.value.slice(0,1500));}
 });
 document.addEventListener('focusout',function(){setTimeout(function(){if(S.pending&&!editing())render();},0);});

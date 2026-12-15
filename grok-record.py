@@ -68,7 +68,9 @@ def record(message_id, day, fields):
     monday = parsed - timedelta(days=parsed.weekday())
     values = {}
     for key, val in fields.items():
-        if key in ("en","ex","di","th","in","flow","joy","flowNote","joyNote"):
+        if key in ("so", "go") and parsed < date(2026, 12, 16):
+            raise SystemExit("追加した習慣は2026年12月16日以降に記録できます。")
+        if key in ("en", "ex", "di", "th", "in", "so", "go", "flow", "joy", "flowNote", "joyNote"):
             dest = f"day/{day}/{key}"
         elif key in ("week.q1","week.q2","week.q3"):
             dest = f"week/{monday.isoformat()}/{key[-2:]}"

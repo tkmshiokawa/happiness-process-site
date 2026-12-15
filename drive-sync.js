@@ -8,7 +8,7 @@
   const queuePrefix = 'kofuku-drive-outbox/v1/';
   const api = 'https://www.googleapis.com/drive/v3/files';
   const clientId = '966595892246-k417psbbgkos9hmidcet3djnvthemogq.apps.googleusercontent.com';
-  const habit = '(en|ex|di|th|in)';
+  const habit = '(en|ex|di|th|in|so|go)';
   const date = '[0-9]{4}-[0-9]{2}-[0-9]{2}';
   const floor = new RegExp('^(cfg/|weeklyFloor/' + date + '/)' + habit + '$');
   const check = new RegExp('^day/' + date + '/' + habit + '$');
@@ -65,6 +65,7 @@
   function create(hooks) {
     const service = window.KofukuService?.create();
     let managed = false, floorsIndexed = false;
+    let habitNames;
     const fields = new Map();
     const loaded = new Set();
     const memoryQueue = new Map();
@@ -135,6 +136,7 @@
           fields:'nextPageToken,files(id)', orderBy:'createdTime desc', pageSize:'1000'});
         if (next) params.set('pageToken', next);
         const page = await request(api + '?' + params);
+        if (managed && page.habitNames) habitNames = page.habitNames;
         const fresh = page.files.filter(file => !loaded.has(file.id));
         for (let i = 0; i < fresh.length; i += 8) {
           await Promise.all(fresh.slice(i, i + 8).map(async file => {
@@ -191,7 +193,7 @@
         for (const events of entries.values()) newest(outgoing, events);
         const batch = Array.from(outgoing.values());
         merge(batch);
-        if (!ready || read || batch.length) hooks.view(fields);
+        if (!ready || read || batch.length) hooks.view(fields, habitNames);
         ready = true;
         if (batch.length) {
           await writeRemote(batch);
@@ -255,7 +257,7 @@
           merge(previous);
           for (const events of queueEntries().values()) merge(events);
           ready = true;
-          hooks.view(fields);
+          hooks.view(fields, habitNames);
         }
         service.subscribe(() => schedule(true, 80));
         schedule(true, 0);
