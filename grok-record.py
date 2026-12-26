@@ -70,7 +70,11 @@ def record(message_id, day, fields):
     for key, val in fields.items():
         if key in ("so", "go") and parsed < date(2026, 12, 16):
             raise SystemExit("追加した習慣は2026年12月16日以降に記録できます。")
-        if key in ("en", "ex", "di", "th", "in", "so", "go", "flow", "joy", "flowNote", "joyNote"):
+        if key == "biz" and parsed < date(2026, 12, 27):
+            raise SystemExit("個人事業は2026年12月27日以降に記録できます。")
+        if key in ("th", "in", "so") and parsed > date(2026, 12, 20):
+            raise SystemExit("この項目の記録対象は2026年12月20日までです。")
+        if key in ("di", "ex", "biz", "en", "go", "th", "in", "so", "flow", "joy", "flowNote", "joyNote"):
             dest = f"day/{day}/{key}"
         elif key in ("week.q1","week.q2","week.q3"):
             dest = f"week/{monday.isoformat()}/{key[-2:]}"

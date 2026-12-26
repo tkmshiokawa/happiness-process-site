@@ -8,7 +8,7 @@
   const queuePrefix = 'kofuku-drive-outbox/v1/';
   const api = 'https://www.googleapis.com/drive/v3/files';
   const clientId = '966595892246-k417psbbgkos9hmidcet3djnvthemogq.apps.googleusercontent.com';
-  const habit = '(en|ex|di|th|in|so|go)';
+  const habit = '(di|ex|biz|en|go|th|in|so)';
   const date = '[0-9]{4}-[0-9]{2}-[0-9]{2}';
   const floor = new RegExp('^(cfg/|weeklyFloor/' + date + '/)' + habit + '$');
   const check = new RegExp('^day/' + date + '/' + habit + '$');

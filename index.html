@@ -100,6 +100,7 @@ textarea{min-height:76px;resize:vertical;display:block}
 .tg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
 .tg[aria-pressed="true"]::after{border-color:var(--accent-ink)}
 .hb-n{font-weight:700;line-height:1.35}
+.hb-d{font-size:.74rem;font-weight:400;color:var(--muted);line-height:1.4;margin-top:2px}
 .strip{display:flex;gap:4px;margin-top:6px}
 .strip i{width:12px;height:12px;border-radius:3px;background:var(--line)}
 .strip i.on{background:var(--accent)}
@@ -114,13 +115,11 @@ textarea{min-height:76px;resize:vertical;display:block}
   <div class="card">
     <h2 class="h2">習慣</h2>
     <p class="q">やったものを押す。右は今週の回数と床。</p>
-    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="英語（話す）"></button><div class="hb-m"><div class="hb-n">英語（話す）</div></div><div class="hb-r"><div class="hb-c">床5</div></div></div>
-    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="運動"></button><div class="hb-m"><div class="hb-n">運動</div></div><div class="hb-r"><div class="hb-c">床4</div></div></div>
     <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="日記"></button><div class="hb-m"><div class="hb-n">日記</div></div><div class="hb-r"><div class="hb-c">床6</div></div></div>
-    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="思索→アウトプット"></button><div class="hb-m"><div class="hb-n">思索→アウトプット</div></div><div class="hb-r"><div class="hb-c">床2</div></div></div>
-    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="インプット"></button><div class="hb-m"><div class="hb-n">インプット</div></div><div class="hb-r"><div class="hb-c">床6</div></div></div>
-    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="成長を支える"></button><div class="hb-m"><div class="hb-n">成長を支える</div></div><div class="hb-r"><div class="hb-c">床5</div></div></div>
-    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="感謝を伝える"></button><div class="hb-m"><div class="hb-n">感謝を伝える</div></div><div class="hb-r"><div class="hb-c">床6</div></div></div>
+    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="運動"></button><div class="hb-m"><div class="hb-n">運動</div></div><div class="hb-r"><div class="hb-c">床4</div></div></div>
+    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="個人事業"></button><div class="hb-m"><div class="hb-n">個人事業</div></div><div class="hb-r"><div class="hb-c">床6</div></div></div>
+    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="英語"></button><div class="hb-m"><div class="hb-n">英語</div></div><div class="hb-r"><div class="hb-c">床5</div></div></div>
+    <div class="hb"><button class="tg" type="button" disabled aria-pressed="false" aria-label="思いやり"></button><div class="hb-m"><div class="hb-n">思いやり</div><div class="hb-d">思いやりや愛情がこもった言動</div></div><div class="hb-r"><div class="hb-c">床6</div></div></div>
   </div>
 </section>
 
@@ -181,21 +180,23 @@ textarea{min-height:76px;resize:vertical;display:block}
 <footer class="wrap"><p class="small"><a style="color:inherit" href="./privacy.html">プライバシーポリシー</a></p></footer>
 
 <script src="./managed-sync.js?v=2"></script>
-<script src="./drive-sync.js?v=3"></script>
+<script src="./drive-sync.js?v=4"></script>
 <script>
 (function(){
 'use strict';
-/* 追加した習慣は since の日から数える。それより前の週は判定しない */
-var NEW_SINCE='2026-12-16';
+/* since: この日から数える（それより前の週は判定しない）。until: この日を含む週までで終了（記録は残す） */
+var CUT='2026-12-20';
 var HABITS=[
-  {k:'en',name:'英語（話す）',f:5},
-  {k:'ex',name:'運動',f:4},
   {k:'di',name:'日記',f:6},
-  {k:'th',name:'思索→アウトプット',f:2},
-  {k:'in',name:'インプット',f:6},
-  {k:'so',name:'成長を支える',f:5,since:NEW_SINCE},
-  {k:'go',name:'感謝を伝える',f:6,since:NEW_SINCE}
+  {k:'ex',name:'運動',f:4},
+  {k:'biz',name:'個人事業',f:6,since:'2026-12-27'},
+  {k:'en',name:'英語',f:5},
+  {k:'go',name:'思いやり',note:'思いやりや愛情がこもった言動',f:6,since:'2026-12-16'},
+  {k:'th',name:'思索→アウトプット',f:2,until:CUT},
+  {k:'in',name:'インプット',f:6,until:CUT},
+  {k:'so',name:'成長を支える',f:5,since:'2026-12-16',until:CUT}
 ];
+var previousGoName='感謝を伝える';
 var DOW=['月','火','水','木','金','土','日'];
 var ST={floor:['床クリア','p-ok'],start:['開始週','p-mute'],onpace:['順調','p-mute'],tight:['余白なし','p-warn'],broken:['床割れ','p-bad']};
 var REV=[
@@ -241,7 +242,7 @@ function wk(ws,create){var w=S.weeks[ws];if(!w&&create){w=S.weeks[ws]={start:ws,
 function mo(ym,create){var m=S.months[ym];if(!m&&create){m=S.months[ym]={month:ym,review:{}};}return m||null;}
 function day(ds,create){var w=wk(mondayOf(ds),create);if(!w)return null;if(!w.days[ds]&&create)w.days[ds]={h:{},flow:null,joy:null,flowNote:'',joyNote:''};return w.days[ds]||null;}
 function cfgFor(ws){var cw=mondayOf(today());var w=S.weeks[ws];return (ws<cw&&w&&w.cfg)?w.cfg:S.cfg;}
-function applies(hb,ws){return !hb.since||addDays(ws,6)>=hb.since;}
+function applies(hb,ws){return (!hb.since||addDays(ws,6)>=hb.since)&&(!hb.until||ws<=hb.until);}
 function isStartWeek(hb,ws){return !!hb.since&&hb.since>ws&&mondayOf(hb.since)===ws;}
 function habitsFor(ws){return HABITS.filter(function(h){return applies(h,ws);});}
 /* 開始週は床を表示するだけで、判定はしない */
@@ -281,10 +282,10 @@ function rToday(){
   h+='<p class="head" data-t="'+tone+'">'+msg+'</p>';
   h+='<div class="card"><h2 class="h2">習慣</h2><p class="q">やったものを押す。右は今週の回数と床。</p>';
   HABITS.forEach(function(hb){
-    if(hb.since&&ds<hb.since)return;
+    if((hb.since&&ds<hb.since)||(hb.until&&ds>hb.until))return;
     var on=!!(d.h&&d.h[hb.k]),n=count(ws,hb.k),st=status(ws,hb),strip='';
     for(var i=0;i<7;i++){var x=addDays(ws,i),dx=day(x),cls=[];if(dx&&dx.h&&dx.h[hb.k])cls.push('on');else if(x>t||(hb.since&&x<hb.since))cls.push('fut');if(x===ds)cls.push('cur');strip+='<i class="'+cls.join(' ')+'"></i>';}
-    h+='<div class="hb"><button class="tg" type="button" data-act="tog" data-k="'+hb.k+'" aria-pressed="'+on+'" aria-label="'+esc(hb.name)+'"'+dis+'></button><div class="hb-m"><div class="hb-n">'+esc(hb.name)+'</div><div class="strip" aria-hidden="true">'+strip+'</div></div><div class="hb-r">'+pill(st)+'<div class="hb-c"><b>'+n+'</b>回／床'+floorFor(ws,hb)+'</div></div></div>';
+    h+='<div class="hb"><button class="tg" type="button" data-act="tog" data-k="'+hb.k+'" aria-pressed="'+on+'" aria-label="'+esc(hb.name)+'"'+dis+'></button><div class="hb-m"><div class="hb-n">'+esc(hb.name)+'</div>'+(hb.note?'<div class="hb-d">'+esc(hb.note)+'</div>':'')+'<div class="strip" aria-hidden="true">'+strip+'</div></div><div class="hb-r">'+pill(st)+'<div class="hb-c"><b>'+n+'</b>回／床'+floorFor(ws,hb)+'</div></div></div>';
   });
   h+='</div>';
   return h;
@@ -378,12 +379,13 @@ function monthText(ym){
 function rConf(){
   var h='<div class="nav"><button class="nb" type="button" data-act="back" aria-label="戻る">‹</button><div class="nav-c"><strong>設定</strong><span>&nbsp;</span></div><span class="nb-sp"></span></div>';
   h+='<div class="card"><h2 class="h2">床</h2><p class="q">1週間（月曜はじまり）に最低限守る回数。</p>';
-  HABITS.forEach(function(hb){
+  HABITS.filter(function(x){return !x.until;}).forEach(function(hb){
     var f=S.cfg[hb.k].f;
-    h+='<div class="bs"><div class="bs-n">'+esc(hb.name)+'</div><div class="st"><button type="button" data-act="cfg" data-k="'+hb.k+'" data-d="-1" aria-label="'+esc(hb.name)+'の床を減らす"'+((f<=0||!S.canEdit)?' disabled':'')+'>−</button><b>'+f+'</b><button type="button" data-act="cfg" data-k="'+hb.k+'" data-d="1" aria-label="'+esc(hb.name)+'の床を増やす"'+((f>=7||!S.canEdit)?' disabled':'')+'>＋</button></div></div>';
+    h+='<div class="bs"><div class="bs-n">'+esc(hb.name)+(hb.note?'<div class="hb-d">'+esc(hb.note)+'</div>':'')+'</div><div class="st"><button type="button" data-act="cfg" data-k="'+hb.k+'" data-d="-1" aria-label="'+esc(hb.name)+'の床を減らす"'+((f<=0||!S.canEdit)?' disabled':'')+'>−</button><b>'+f+'</b><button type="button" data-act="cfg" data-k="'+hb.k+'" data-d="1" aria-label="'+esc(hb.name)+'の床を増やす"'+((f>=7||!S.canEdit)?' disabled':'')+'>＋</button></div></div>';
   });
   h+='<p class="small">変えると今週から反映されます。過ぎた週は、その週の床のまま判定します。</p>';
-  h+='<p class="small">追加した2項目は '+md(NEW_SINCE)+' から数えます。それより前の週は判定しません。週の途中から始めた開始週（'+md(mondayOf(NEW_SINCE))+'の週）も、回数を数えるだけで判定はしません。</p></div>';
+  h+='<p class="small">「個人事業」は 12/27 から数え、12/28 の週から床で判定します。「思いやり」は「'+esc(previousGoName)+'」の記録を引き継いでいます。</p>';
+  h+='<p class="small">「思索→アウトプット」「インプット」「'+esc(HABITS.find(function(h){return h.k==='so';}).name)+'」は 12/20 までの週で終了しました。過去の記録は残り、その週の画面で見られます。</p></div>';
   h+='<div class="card"><h2 class="h2">判定の見かた</h2><p class="small" style="margin-top:6px">'+pill('floor')+' その週の床に届いた</p><p class="small">'+pill('onpace')+' 残りの日で床に届く</p><p class="small">'+pill('tight')+' 残りの日すべてで実施が必要</p><p class="small">'+pill('broken')+' その週はもう床に届かない</p><p class="small">'+pill('start')+' 週の途中から始めた項目。判定は翌週から</p><p class="small">週は、木曜が入る月の週として数えます。</p><p class="small">'+(S.mode==='cloud'?'記録はあなただけが読める場所に保存され、どの端末で開いても同じ内容が出ます。':S.mode==='local'?'この表示では、記録はこの端末のブラウザにだけ保存されます。':'保存先に接続しています。')+'</p></div>';
   return h;
 }
@@ -449,8 +451,10 @@ function legacyFields(data) {
 function displayCloud(fields, habitNames) {
   // Personal labels come only from the owner-authenticated service.
   HABITS.forEach(function(h) {
-    if (h.since && typeof habitNames?.[h.k] === 'string') h.name = habitNames[h.k];
+    if (h.k === 'so' && typeof habitNames?.so === 'string') h.name = habitNames.so;
+    if (h.k === 'go' && typeof habitNames?.goNote === 'string') h.note = habitNames.goNote;
   });
+  if (typeof habitNames?.previousGo === 'string') previousGoName = habitNames.previousGo;
   S.cfg = defaultCfg(); S.weeks = {}; S.months = {};
   fields.forEach(function(entry) {
     var parts = entry.key.split('/'), type = parts[0], stamp = parts[1], key = parts[2], value = entry.value;
